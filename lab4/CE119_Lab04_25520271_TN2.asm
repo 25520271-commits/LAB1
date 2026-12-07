@@ -15,7 +15,7 @@ hdr:    .asciiz "--- cap A x B ---\n"
         .text
         .globl main
 main:
-        # Buoc 2.2: dat breakpoint o mul_loop de theo doi 4 vong dau
+
         la    $a0, hdr0
         li    $v0, 4
         syscall
@@ -26,36 +26,34 @@ main:
         move  $a1, $v0
         jal   print_pair
 
-        # Buoc 2.3: 5 cap kiem thu
         la    $s0, tests
         li    $s1, 5
 test_loop:
         la    $a0, hdr
         li    $v0, 4
         syscall
-        lw    $s2, 0($s0)               # A
-        lw    $s3, 4($s0)               # B
-
-        move  $a0, $s2                  # 1) multu_sw
+        lw    $s2, 0($s0)               
+        lw    $s3, 4($s0)               
+        move  $a0, $s2                  
         move  $a1, $s3
         jal   multu_sw
         move  $a0, $v1
         move  $a1, $v0
         jal   print_pair
 
-        multu $s2, $s3                  # 2) multu (doi chieu)
+        multu $s2, $s3                  
         mfhi  $a0
         mflo  $a1
         jal   print_pair
 
-        move  $a0, $s2                  # 3) mult_sw
+        move  $a0, $s2                  
         move  $a1, $s3
         jal   mult_sw
         move  $a0, $v1
         move  $a1, $v0
         jal   print_pair
 
-        mult  $s2, $s3                  # 4) mult (doi chieu)
+        mult  $s2, $s3                  
         mfhi  $a0
         mflo  $a1
         jal   print_pair
@@ -67,64 +65,49 @@ test_loop:
         li    $v0, 10
         syscall
 
-#----------------------------------------------------------------
-# multu_sw: nhan khong dau 32 x 32 -> 64 bit theo giai thuat dich-cong
-#   vao : $a0 = so bi nhan, $a1 = so nhan
-#   ra  : $v0 = 32 bit thap, $v1 = 32 bit cao cua tich
-#   dung: $t0-$t5 ; thu tuc la ; dung 32 vong
-#   So bi nhan 64 bit = ($t1:$t0), So nhan = $t2, Tich = ($v1:$v0)
-#----------------------------------------------------------------
 multu_sw:
-        move  $t0, $a0                  # SBN thap = so bi nhan
-        move  $t1, $zero                # SBN cao = 0
-        move  $t2, $a1                  # so nhan
-        move  $v0, $zero                # Tich = 0
+        move  $t0, $a0                  
+        move  $t1, $zero                
+        move  $t2, $a1                  
+        move  $v0, $zero                
         move  $v1, $zero
-        li    $t3, 32                   # bo dem vong
+        li    $t3, 32                   
 mul_loop:
-        andi  $t4, $t2, 1               # bit 0 cua so nhan
+        andi  $t4, $t2, 1               
         beq   $t4, $zero, mul_shift
-        addu  $v0, $v0, $t0             # Tich thap += SBN thap
-        sltu  $t5, $v0, $t0             # nho tu nua thap (co C)
-        addu  $v1, $v1, $t1             # Tich cao += SBN cao
-        addu  $v1, $v1, $t5             #          + nho
+        addu  $v0, $v0, $t0             
+        sltu  $t5, $v0, $t0            
+        addu  $v1, $v1, $t1             
+        addu  $v1, $v1, $t5             
 mul_shift:
-        srl   $t5, $t0, 31              # bit 31 cua SBN thap
-        sll   $t1, $t1, 1               # dich trai SBN 64 bit
+        srl   $t5, $t0, 31              
+        sll   $t1, $t1, 1               
         or    $t1, $t1, $t5
         sll   $t0, $t0, 1
-        srl   $t2, $t2, 1               # dich phai so nhan
+        srl   $t2, $t2, 1               
         addiu $t3, $t3, -1
         bne   $t3, $zero, mul_loop
         jr    $ra
 
-#----------------------------------------------------------------
-# mult_sw: nhan co dau bu 2, 32 x 32 -> 64 bit
-#   vao : $a0, $a1 (co dau)
-#   ra  : $v0 = 32 bit thap, $v1 = 32 bit cao
-#   dung: $t0-$t5, $s0 (cat/khoi phuc), goi multu_sw
-#   Lay tri tuyet doi bang subu, dau tich = dau(A) xor dau(B)
-#----------------------------------------------------------------
 mult_sw:
         addiu $sp, $sp, -8
         sw    $ra, 4($sp)
         sw    $s0, 0($sp)
 
         xor   $s0, $a0, $a1
-        srl   $s0, $s0, 31              # $s0 = 1 neu tich am
+        srl   $s0, $s0, 31              
 
-        sra   $t0, $a0, 31              # |A| = (A xor m) - m, m = A>>31
+        sra   $t0, $a0, 31              
         xor   $a0, $a0, $t0
         subu  $a0, $a0, $t0
-        sra   $t0, $a1, 31              # |B|
+        sra   $t0, $a1, 31              
         xor   $a1, $a1, $t0
         subu  $a1, $a1, $t0
 
-        jal   multu_sw                  # |A| * |B|
+        jal   multu_sw                  
 
         beq   $s0, $zero, mult_done
-        # doi dau tich 64 bit: -(H:L) = (~H + (L==0)) : (0 - L)
-        sltiu $t0, $v0, 1               # $t0 = 1 neu L == 0
+        sltiu $t0, $v0, 1               
         subu  $v0, $zero, $v0
         nor   $v1, $v1, $zero
         addu  $v1, $v1, $t0
@@ -134,21 +117,18 @@ mult_done:
         addiu $sp, $sp, 8
         jr    $ra
 
-#----------------------------------------------------------------
-# print_pair (cap san): in $a0 va $a1 dang hex, cach nhau dau cach, roi xuong dong
-#   vao: $a0, $a1 ; dung: $t9, $v0 ; khong goi thu tuc khac
-#----------------------------------------------------------------
+
 print_pair:
         move  $t9, $a1
-        li    $v0, 34               # in so nguyen dang hex
+        li    $v0, 34               
         syscall
-        li    $a0, 32               # dau cach
+        li    $a0, 32               
         li    $v0, 11
         syscall
         move  $a0, $t9
         li    $v0, 34
         syscall
-        li    $a0, 10               # xuong dong
+        li    $a0, 10               
         li    $v0, 11
         syscall
         jr    $ra
