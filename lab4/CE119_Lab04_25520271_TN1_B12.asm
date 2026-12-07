@@ -11,7 +11,7 @@ main:
         # addu, cap 1
         li    $t0, 0x7FFFFFFF
         li    $t1, 0x00000001
-        addu  $t2, $t0, $t1             # $t2 = 0x80000000
+        addu  $t2, $t0, $t1             
         move  $a0, $t2
         li    $v0, 34
         syscall
@@ -22,7 +22,7 @@ main:
         # addu, cap 2
         li    $t0, 0xFFFFFFFF
         li    $t1, 0x00000001
-        addu  $t2, $t0, $t1             # $t2 = 0x00000000
+        addu  $t2, $t0, $t1             
         move  $a0, $t2
         li    $v0, 34
         syscall
@@ -30,10 +30,10 @@ main:
         li    $v0, 11
         syscall
 
-        # add, cap 2 (-1 + 1 = 0, khong tran co dau)
+        
         li    $t0, 0xFFFFFFFF
         li    $t1, 0x00000001
-        add   $t2, $t0, $t1             # $t2 = 0x00000000
+        add   $t2, $t0, $t1             
         move  $a0, $t2
         li    $v0, 34
         syscall
@@ -41,10 +41,10 @@ main:
         li    $v0, 11
         syscall
 
-        # add, cap 1 (duong + duong ra am -> tran, MARS bao loi)
+        
         li    $t0, 0x7FFFFFFF
         li    $t1, 0x00000001
-        add   $t2, $t0, $t1             # arithmetic overflow, $t2 khong doi
+        add   $t2, $t0, $t1             
         move  $a0, $t2
         li    $v0, 34
         syscall
