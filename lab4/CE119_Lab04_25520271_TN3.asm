@@ -114,41 +114,41 @@ magic_test:
 #----------------------------------------------------------------
 divu_sw:
         bne   $a1, $zero, div_init
-        li    $v0, -1                   # chia cho 0
+        li    $v0, -1                   
         move  $v1, $a0
         jr    $ra
 div_init:
-        move  $t0, $a0                  # So du thap = so bi chia
-        move  $t1, $zero                # So du cao = 0
-        move  $t2, $zero                # So chia thap = 0
-        move  $t3, $a1                  # So chia cao = so chia
-        move  $v0, $zero                # Thuong = 0
-        li    $t4, 33                   # 33 buoc
+        move  $t0, $a0                  
+        move  $t1, $zero                
+        move  $t2, $zero                
+        move  $t3, $a1                 
+        move  $v0, $zero                
+        li    $t4, 33                   
 div_step:
         # So chia <= So du ?  (so sanh 64 bit khong dau)
-        sltu  $t5, $t3, $t1             # SCh < SDh
+        sltu  $t5, $t3, $t1             
         bne   $t5, $zero, div_sub
-        bne   $t3, $t1, div_no          # SCh > SDh
-        sltu  $t5, $t0, $t2             # cao bang nhau: SDl < SCl ?
+        bne   $t3, $t1, div_no        
+        sltu  $t5, $t0, $t2             
         bne   $t5, $zero, div_no
 div_sub:
-        sltu  $t6, $t0, $t2             # muon tu nua thap
-        subu  $t0, $t0, $t2             # So du -= So chia
+        sltu  $t6, $t0, $t2            
+        subu  $t0, $t0, $t2             
         subu  $t1, $t1, $t3
         subu  $t1, $t1, $t6
-        sll   $v0, $v0, 1               # Thuong = (Thuong << 1) | 1
+        sll   $v0, $v0, 1               
         ori   $v0, $v0, 1
         j     div_shr
 div_no:
-        sll   $v0, $v0, 1               # Thuong = Thuong << 1
+        sll   $v0, $v0, 1               
 div_shr:
-        sll   $t7, $t3, 31              # dich phai So chia 64 bit
+        sll   $t7, $t3, 31              
         srl   $t2, $t2, 1
         or    $t2, $t2, $t7
         srl   $t3, $t3, 1
         addiu $t4, $t4, -1
         bne   $t4, $zero, div_step
-        move  $v1, $t0                  # so du (nua thap)
+        move  $v1, $t0                  
         jr    $ra
 
 #----------------------------------------------------------------
@@ -163,22 +163,22 @@ utoa:
         sw    $s0, 8($sp)
         sw    $s1, 4($sp)
         sw    $s2, 0($sp)
-        move  $s0, $a0                  # gia tri con lai
-        move  $s1, $a1                  # vung dem
-        move  $s2, $zero                # so chu so
-utoa_digit:                             # do-while: gia tri 0 cho "0"
+        move  $s0, $a0                  
+        move  $s1, $a1                  
+        move  $s2, $zero               
+utoa_digit:                             
         move  $a0, $s0
         li    $a1, 10
         jal   divu_sw
-        move  $s0, $v0                  # thuong
-        addiu $v1, $v1, 48              # so du -> ky tu '0'..'9'
+        move  $s0, $v0                  
+        addiu $v1, $v1, 48              
         addu  $t0, $s1, $s2
         sb    $v1, 0($t0)
         addiu $s2, $s2, 1
         bne   $s0, $zero, utoa_digit
         addu  $t0, $s1, $s2
-        sb    $zero, 0($t0)             # ket thuc chuoi
-        move  $a0, $s1                  # dao chuoi buf[0 .. n-1]
+        sb    $zero, 0($t0)             
+        move  $a0, $s1                  
         move  $a1, $zero
         addiu $a2, $s2, -1
         jal   rev_range
@@ -227,16 +227,12 @@ uhw_digit:
         addiu $sp, $sp, 16
         jr    $ra
 
-#----------------------------------------------------------------
-# rev_range (LAB 03): dao nguoc cac byte str[l..r]
-#   vao : $a0 = dia chi chuoi, $a1 = l, $a2 = r
-#   dung: $t0-$t3 ; thu tuc la
-#----------------------------------------------------------------
+
 rev_range:
         slt   $t0, $a1, $a2
         beq   $t0, $zero, rev_done
-        addu  $t1, $a0, $a1             # &str[l]
-        addu  $t2, $a0, $a2             # &str[r]
+        addu  $t1, $a0, $a1             
+        addu  $t2, $a0, $a2             
         lbu   $t0, 0($t1)
         lbu   $t3, 0($t2)
         sb    $t3, 0($t1)
@@ -247,21 +243,17 @@ rev_range:
 rev_done:
         jr    $ra
 
-#----------------------------------------------------------------
-# print_pair (cap san): in $a0 va $a1 dang hex, cach nhau dau cach, roi xuong dong
-#   vao: $a0, $a1 ; dung: $t9, $v0 ; khong goi thu tuc khac
-#----------------------------------------------------------------
 print_pair:
         move  $t9, $a1
-        li    $v0, 34               # in so nguyen dang hex
+        li    $v0, 34               
         syscall
-        li    $a0, 32               # dau cach
+        li    $a0, 32               
         li    $v0, 11
         syscall
         move  $a0, $t9
         li    $v0, 34
         syscall
-        li    $a0, 10               # xuong dong
+        li    $a0, 10               
         li    $v0, 11
         syscall
         jr    $ra
